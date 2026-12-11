@@ -16,7 +16,7 @@ A movie fan who wants to discover films, save the ones they like and write a sho
 
 ## Out of scope (on purpose)
 - User accounts or login
-- Mobile Version ???
+- A separate mobile design (the layout is responsive)
 - Pagination or infinite scroll
 - Movie detail pages, trailers or ratings
 - Sorting or filtering the journal
