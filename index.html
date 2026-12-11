@@ -4,15 +4,100 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Movie Diary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  </head>
-  <body>
-    <!--
-      Homepage.
+    <style type="text/tailwindcss">
+      @theme {
+        --color-canvas: #0E0D0B;
+        --color-surface: #171512;
+        --color-raised: #1F1C18;
+        --color-line: #3A352E;
+        --color-field: #7A7264;
+        --color-ink: #F1EBDD;
+        --color-muted: #A9A091;
+        --color-accent: #E8B84A;
+        --color-accent-hover: #F2C868;
+        --color-on-accent: #14110A;
+        --color-danger: #ED6A6E;
+        --color-danger-hover: #F49A9C;
+        --font-display: "Instrument Serif", Georgia, serif;
+        --font-sans: "Instrument Sans", system-ui, sans-serif;
+      }
 
-      What goes here: the navbar (FR008), a search bar (FR010), a container for
-      the movie cards (FR011) and a <dialog> for the search results.
-    -->
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-canvas font-sans text-ink antialiased">
+    <!-- Navbar (FR008) and search form (FR010) -->
+    <header class="border-b border-line bg-surface">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+        <a href="index.html" class="font-display text-2xl leading-none tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Movie Diary</a>
+        <nav aria-label="Main" class="ml-auto">
+          <ul class="flex items-center gap-1">
+            <li><a href="index.html" aria-current="page" class="rounded-lg px-3 py-2 text-sm font-medium text-accent underline decoration-2 underline-offset-8 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Home</a></li>
+            <li><a href="journal.html" class="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-ink sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Journal</a></li>
+          </ul>
+        </nav>
+        <form id="search-form" role="search" class="flex w-full items-center gap-2 md:w-auto">
+          <label for="search-input" class="sr-only">Search movies</label>
+          <input id="search-input" name="query" type="search" placeholder="Search movies" autocomplete="off"
+            class="h-10 min-w-0 flex-1 rounded-lg border border-field bg-raised px-3 text-base text-ink placeholder:text-muted focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-64" />
+          <button type="submit"
+            class="h-10 shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent transition-[color,background-color,scale] duration-150 ease-out hover:bg-accent-hover active:scale-[0.97] sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Search</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <h1 class="mb-8 font-display text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl">Popular movies</h1>
+
+      <!-- Loading, error and empty messages (FR013) -->
+      <p id="status-message" role="status" class="mx-auto max-w-prose py-12 text-center text-base leading-relaxed text-muted text-pretty empty:py-0"></p>
+
+      <!-- Popular movie cards (FR009, FR011) -->
+      <section id="movie-grid" aria-label="Popular movies" class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"></section>
+    </main>
+
+    <!-- Search results (FR010) -->
+    <dialog id="search-dialog" aria-labelledby="search-dialog-title"
+      class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-xl border border-line bg-raised p-0 text-ink shadow-2xl shadow-black/60 backdrop:bg-canvas/80 open:flex open:max-h-[85dvh] open:flex-col">
+      <div class="flex items-center justify-between gap-4 border-b border-line px-4 py-3 sm:px-5">
+        <h2 id="search-dialog-title" class="font-display text-2xl leading-tight">Search results</h2>
+        <form method="dialog">
+          <button aria-label="Close search results" class="grid size-10 place-items-center rounded-full text-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-surface hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <p id="search-message" role="status" class="px-4 py-6 text-center text-base leading-relaxed text-muted text-pretty empty:py-0 sm:px-5"></p>
+      <ul id="search-results" class="flex-1 divide-y divide-line overflow-y-auto overscroll-contain px-2 py-1 sm:px-3"></ul>
+    </dialog>
+
+    <!-- One movie card (FR011) with its favourite button (FR012, FR014) -->
+    <template id="movie-card-template">
+      <article class="flex flex-col gap-2">
+        <div class="relative aspect-2/3 overflow-hidden rounded-md bg-surface outline -outline-offset-1 outline-white/10">
+          <img class="h-full w-full bg-surface object-cover" src="https://image.tmdb.org/t/p/w342/POSTER_PATH" alt="" loading="lazy" width="342" height="513" />
+          <!-- Poster fallback when poster_path is null, used in place of the img:
+               <div aria-hidden="true" class="flex h-full w-full items-center justify-center bg-surface p-4 text-center font-display text-xl leading-tight text-muted">MOVIE_TITLE</div>
+          -->
+          <button type="button" data-id="MOVIE_ID" aria-pressed="false" aria-label="Save MOVIE_TITLE to journal"
+            class="group absolute bottom-2 right-2 grid size-10 place-items-center rounded-full border border-white/20 bg-canvas/80 text-ink transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-accent hover:text-accent active:scale-95 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <svg class="size-5 fill-none stroke-current stroke-2 group-aria-pressed:fill-current" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </button>
+        </div>
+        <h2 class="text-sm font-medium leading-snug text-ink line-clamp-2 sm:text-base">MOVIE_TITLE</h2>
+        <p class="text-sm text-muted tabular-nums">YEAR</p>
+      </article>
+    </template>
 
     <!-- Your TMDB token, from the copy you made of config.example.js. It has to
          load before main.js. See "The setup" in README.md. -->
