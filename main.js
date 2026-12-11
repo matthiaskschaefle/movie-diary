@@ -41,21 +41,18 @@ function toMovie(m) {
   return {
     id: m.id,
     title: m.title,
-    year: m.release_date?.slice(0, 4) || "",
-    rating: m.vote_average,
+    release_date: m.release_date?.slice(0, 4) || "",
+    poster_path: m.poster_path,
     overview: m.overview,
-    image: m.poster_path
-      ? `https://image.tmdb.org/t/p/w500${m.poster_path}`
-      : "",
   };
-  
 }
 
 
 // Level 4: Popular films, 20 per page; TMDB stops at page 500.
-//const getPopular = (page = 1) => fetchMovies(`/discover/movie?include_adult=false&include_video=false&language=en-US&page=${page}&sort_by=popularity.desc`);
+
 const getPage=1
-fetchMovies(`/discover/movie?include_adult=false&include_video=false&language=en-US&page=${getPage}&sort_by=popularity.desc`)
+//fetchMovies(`/discover/movie?include_adult=false&include_video=false&language=en-US&page=${getPage}&sort_by=popularity.desc`)
+const getPopular = (page = 1) => fetchMovies(`/discover/movie?include_adult=false&include_video=false&language=en-US&page=${page}&sort_by=popularity.desc`);
 
 
 
@@ -64,6 +61,7 @@ fetchMovies(`/discover/movie?include_adult=false&include_video=false&language=en
 // ─── FR010 · Search with dialog ──────────────────────────────────────────────
 // A search bar. On submit, show the results — or a "nothing found" message — in
 // a <dialog>.
+
 
 
 
@@ -94,3 +92,5 @@ fetchMovies(`/discover/movie?include_adult=false&include_video=false&language=en
 // ─── FR014 · The favourite button knows ──────────────────────────────────────
 // A card's favourite button shows whether that film is already in the journal,
 // and flips when clicked, without the whole list being drawn again.
+
+
