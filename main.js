@@ -41,7 +41,7 @@ function toMovie(m) {
   return {
     id: m.id,
     title: m.title,
-    release_date: m.release_date?.slice(0, 4) || "",
+    release_date: m.release_date,
     poster_path: m.poster_path,
     overview: m.overview,
   };
