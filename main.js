@@ -33,7 +33,7 @@ const fakeMovies = [
   {
     id: 1,
     title: "The Dark Knight",
-    poster_path: "/15j8UH87im7Cdk7hTxuar7N8x5g.jpg",
+    poster_path: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
     release_date: "2008-07-18",
   },
   {
