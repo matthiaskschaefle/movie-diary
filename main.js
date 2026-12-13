@@ -13,6 +13,7 @@
 const searchForm = document.querySelector("#search-form");
 const searchMsg = document.querySelector("#search-message");
 const searchResults = document.querySelector("#search-results");
+const statusMessage = document.querySelector("#status-message");
 const dialog = document.getElementById("search-dialog");
 const closeButton = document.getElementById("close");
 
@@ -25,21 +26,19 @@ const STORAGE_KEY = "favourites";
 // Level 2: Ask TMDB for a list of films; returns [] if something goes wrong
 
 const fetchMovies = async (path) => {
-    try {
-    const res = await fetch(`https://api.themoviedb.org/3${path}`, {
-      headers: { Authorization: `Bearer ${TMDB_TOKEN}` },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const { results, page, total_pages } = await res.json();
-    console.log(
-      results.length ? `Page ${page} of ${total_pages}` : "No films found.",
-    );
-    return results.map(toMovie);  
-  } catch (error) {
-    console.error("Could not load films:", error.message);
-    return [];
+  const res = await fetch(`https://api.themoviedb.org/3${path}`, {
+    headers: { Authorization: `Bearer ${TMDB_TOKEN}` },
+  });
+
+  if (!res.ok) {
+    throw new Error(`TMDB request failed (${res.status})`);
   }
-}
+
+  const data = await res.json();
+  const results = data.results || [];
+  const movies = results.map(toMovie);
+  return movies;
+};
 
 // Level 3: Keep only the fields we need from each TMDB film
 function toMovie(m) {
@@ -166,7 +165,7 @@ const FALLBACK_CLASSES = "flex h-full w-full items-center justify-center bg-surf
 /**
  * I draw one card per movie inside the #movie-grid section,
  * using the markup from #movie-card-template.
- * @param {Array<{id: number, title: string, poster_path: string|null, release_date: string}>} movies - Movies from TMDB
+ * `@param {Array<{id: number, title: string, poster_path: string|null, release_date: string}>} movies - Movies from TMDB`
  */
 function renderMovies(movies) {
   const template = document.getElementById("movie-card-template");
@@ -213,24 +212,6 @@ function renderMovies(movies) {
 }
 
 
-
-
-
-// ─── FR012 · Add to favourites ───────────────────────────────────────────────
-// An "add to favourites" button. The movie is stored as an object, in an array,
-// in localStorage — the Journal page reads it back out from there.
-
-
-
-
-// ─── FR013 · Empty and error states ──────────────────────────────────────────
-// When the films cannot be loaded — TMDB is down, the token is wrong, the wifi
-// is gone — the page says so instead of sitting empty. Same when a search finds
-// nothing.
-
-
-
-
 // ─── FR014 · The favourite button knows ──────────────────────────────────────
 // A card's favourite button shows whether that film is already in the journal,
 // and flips when clicked, without the whole list being drawn again.
@@ -260,6 +241,11 @@ function saveFavourites(list) {
 function isFavourite(id) {
   return readFavourites().some((movie) => String(movie.id) === String(id));
 }
+
+// ─── FR012 · Add to favourites ───────────────────────────────────────────────
+// An "add to favourites" button. The movie is stored as an object, in an array,
+// in localStorage — the Journal page reads it back out from there.
+
 
 // I add a movie to my favourites, with an empty note for the journal.
 function addFavourite(movie) {
@@ -321,6 +307,31 @@ movieGrid.addEventListener("click", (event) => {
 // ─── Start ───────────────────────────────────────────────────────────────────
 // Everything that runs on page load lives here, at the end of the file, so all
 // functions above already exist.
-getPopular()
-  .then(renderMovies)
-  .catch((error) => console.error("Could not show popular movies:", error));
+
+  async function loadPopularFilms() {
+  statusMessage.textContent = "Loading popular movies…";
+  movieGrid.replaceChildren();
+
+  try {
+  const movies = await getPopular(1);
+    renderMovies(movies);
+
+
+// ─── FR013 · Empty and error states ──────────────────────────────────────────
+// When the films cannot be loaded — TMDB is down, the token is wrong, the wifi
+// is gone — the page says so instead of sitting empty. Same when a search finds
+// nothing.
+
+
+    statusMessage.textContent = movies.length
+      ? ""
+      : "No popular movies found.";
+  } catch (error) {
+    console.error("Could not load popular movies:", error);
+    statusMessage.textContent =
+      "Could not load popular movies. Check your connection and try again.";
+    statusMessage.classList.replace("text-muted", "text-danger");
+  }
+  }
+
+  loadPopularFilms()
