@@ -81,6 +81,9 @@ function renderMovies(movies) {
   const template = document.getElementById("movie-card-template");
   const grid = document.getElementById("movie-grid");
 
+  // I remember the movies on the page so a click can find the movie by its id.
+  currentMovies = movies;
+
   // I clear the grid first so the cards don't show up twice.
   grid.replaceChildren();
 
@@ -111,7 +114,8 @@ function renderMovies(movies) {
 
     // I store the movie id on the button so FR012 and FR014 can find the movie later.
     button.dataset.id = movie.id;
-    button.setAttribute("aria-label", "Save " + movie.title + " to journal");
+    // I show the button as saved when the movie is already in my journal.
+    setButtonState(button, movie.title, isFavourite(movie.id));
 
     grid.append(card);
   }
@@ -139,6 +143,87 @@ function renderMovies(movies) {
 // ─── FR014 · The favourite button knows ──────────────────────────────────────
 // A card's favourite button shows whether that film is already in the journal,
 // and flips when clicked, without the whole list being drawn again.
+
+// I keep the movies that are on the page right now.
+let currentMovies = [];
+
+// I read my saved favourites. If nothing is saved or the data is broken, I return [].
+function readFavourites() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return [];
+
+  try {
+    const favourites = JSON.parse(saved);
+    return Array.isArray(favourites) ? favourites : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+// I write the favourites list back to localStorage.
+function saveFavourites(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+// I check if a movie is already saved. I compare the ids as text because data-id is always a string and TMDB gives a number.
+function isFavourite(id) {
+  return readFavourites().some((movie) => String(movie.id) === String(id));
+}
+
+// I add a movie to my favourites, with an empty note for the journal.
+function addFavourite(movie) {
+  const favourites = readFavourites();
+  // I don't save the same movie twice.
+  if (isFavourite(movie.id)) return;
+
+  favourites.push({
+    id: movie.id,
+    title: movie.title,
+    poster_path: movie.poster_path,
+    release_date: movie.release_date,
+    overview: movie.overview,
+    note: "",
+  });
+  saveFavourites(favourites);
+}
+
+// I remove a movie from my favourites by its id.
+function removeFavourite(id) {
+  const favourites = readFavourites().filter((movie) => String(movie.id) !== String(id));
+  saveFavourites(favourites);
+}
+
+// I set the button to pressed and "Remove" when the movie is saved, otherwise to "Save".
+function setButtonState(button, title, saved) {
+  button.setAttribute("aria-pressed", saved ? "true" : "false");
+  if (saved) {
+    button.setAttribute("aria-label", "Remove " + title + " from journal");
+  } else {
+    button.setAttribute("aria-label", "Save " + title + " to journal");
+  }
+}
+
+// I use one click listener on the grid to handle the button of every card.
+const movieGrid = document.getElementById("movie-grid");
+
+movieGrid.addEventListener("click", (event) => {
+  // The click can land on the heart icon, so I look for the button around it.
+  const button = event.target.closest("button[data-id]");
+  if (!button || !movieGrid.contains(button)) return;
+
+  const id = button.dataset.id;
+  const movie = currentMovies.find((m) => String(m.id) === id);
+  if (!movie) return;
+
+  // If the movie is already saved I remove it, otherwise I save it.
+  if (isFavourite(id)) {
+    removeFavourite(id);
+    setButtonState(button, movie.title, false);
+  } else {
+    addFavourite(movie);
+    setButtonState(button, movie.title, true);
+  }
+});
 
 
 
