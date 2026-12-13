@@ -78,6 +78,7 @@ const searchMovies = async (query = "", page = 1) => {
 
 
 
+
 // ─── FR011 · Movie cards ─────────────────────────────────────────────────────
 // One card per movie: image, title, and enough info to be worth looking at.
 
@@ -103,3 +104,5 @@ const searchMovies = async (query = "", page = 1) => {
 // ─── FR014 · The favourite button knows ──────────────────────────────────────
 // A card's favourite button shows whether that film is already in the journal,
 // and flips when clicked, without the whole list being drawn again.
+
+
