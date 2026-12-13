@@ -10,6 +10,11 @@
 //
 // Split them into functions however you like. There are no stubs here on
 // purpose: how you break the work up is part of the work.
+const searchForm = document.querySelector("#search-form");
+const searchMsg = document.querySelector("#search-message");
+const searchResults = document.querySelector("#search-results");
+const dialog = document.getElementById("search-dialog");
+const closeButton = document.getElementById("close");
 
 // Level 1: Name our favourites are saved under in localStorage
 const STORAGE_KEY = "favourites";
@@ -72,8 +77,82 @@ const searchMovies = async (query = "", page = 1) => {
     );
 };
 
-// For testing - we will connect this later
-//searchMovies("Deadpool",1)
+
+searchForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const form = e.currentTarget;
+  const searchInput = form.querySelector("#search-input").value.trim();
+
+  if (!searchInput) {
+    searchMsg.textContent = "Type something to search for.";
+    return;
+  }
+
+  searchMsg.textContent = "Loading movies…";
+  if (!dialog.open) dialog.showModal();
+
+  try {
+    // fetchMovies returns the array directly
+    const films = await searchMovies(searchInput, 1);
+
+    renderFilms(films);
+    searchMsg.textContent = films.length
+      ? `Found ${films.length} movies.`
+      : "No movies found.";
+
+    form.reset();
+  } catch (error) {
+    console.error(error);
+    searchMsg.textContent = `Could not load movies: ${error.message}`;
+    searchResults.replaceChildren();
+  }
+});
+
+function createFilmCard(film) {
+  const item = document.createElement("li");
+  const article = document.createElement("article");
+  article.className = "flex gap-4 px-2 py-4";
+
+  if (film.poster_path) {
+    const poster = document.createElement("img");
+    poster.src = `https://image.tmdb.org/t/p/w185${film.poster_path}`;
+    poster.alt = `Poster for ${film.title || "Untitled"}`;
+    poster.loading = "lazy";
+    poster.className = "h-24 w-16 shrink-0 rounded object-cover";
+    article.appendChild(poster);
+  }
+
+  const details = document.createElement("div");
+  details.className = "min-w-0";
+
+  const title = document.createElement("h3");
+  title.className = "font-medium text-ink";
+  title.textContent = film.title || "Untitled";
+
+  const year = document.createElement("p");
+  year.className = "mt-1 text-sm text-muted";
+  year.textContent = film.release_date?.slice(0, 4) || "Release date unknown";
+
+  const overview = document.createElement("p");
+  overview.className = "mt-2 text-sm leading-relaxed text-muted";
+  overview.textContent = film.overview || "No description available.";
+
+  details.append(title, year, overview);
+  article.appendChild(details);
+  item.appendChild(article);
+
+  return item;
+}
+
+function renderFilms(filmList) {
+  searchResults.replaceChildren(
+    ...filmList.map((film) => createFilmCard(film)),
+  );
+}
+closeButton.addEventListener("click", () => {
+  dialog.close();
+});
 
 
 
