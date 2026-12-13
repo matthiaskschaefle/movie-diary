@@ -151,8 +151,22 @@ journalList.addEventListener("input", function (e) {
 
 
 // ─── FR017 · Remove a film ────────────────────────────────────────────────────
-// I did not implement remove — that is my classmate's task.
 
+journalList.addEventListener("click", function (e) {
+  const removeButton = e.target.closest('[data-action="remove"]');
+  if (!removeButton || !journalList.contains(removeButton)) return;
+
+  const movieId = removeButton.dataset.id;
+  if (!movieId) return;
+
+  const favourites = readFavourites();
+  const updatedFavourites = favourites.filter(function (movie) {
+    return String(movie.id) !== movieId;
+  });
+
+  writeFavourites(updatedFavourites);
+  renderJournal();
+});
 
 
 // ─── Start ────────────────────────────────────────────────────────────────────
