@@ -69,20 +69,6 @@ const getPopular = (page = 1) => fetchMovies(`/discover/movie?include_adult=fals
 
 // ─── FR011 · Movie cards ─────────────────────────────────────────────────────
 // One card per movie: image, title, and enough info to be worth looking at.
-const fakeMovies = [
-  {
-    id: 1,
-    title: "The Dark Knight",
-    poster_path: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-    release_date: "2008-07-18",
-  },
-  {
-    id: 2,
-    title: "Movie Without Poster",
-    poster_path: null,
-    release_date: "",
-  },
-];
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w342";
 const FALLBACK_CLASSES = "flex h-full w-full items-center justify-center bg-surface p-4 text-center font-display text-xl leading-tight text-muted";
 
@@ -94,6 +80,9 @@ const FALLBACK_CLASSES = "flex h-full w-full items-center justify-center bg-surf
 function renderMovies(movies) {
   const template = document.getElementById("movie-card-template");
   const grid = document.getElementById("movie-grid");
+
+  // Clear the grid first, so cards are not added twice
+  grid.replaceChildren();
 
   for (const movie of movies) {
     // Copy the template so every movie gets its own card
@@ -155,6 +144,7 @@ function renderMovies(movies) {
 
 // ─── Start ───────────────────────────────────────────────────────────────────
 // Everything that runs on page load lives here, at the end of the file, so all
-// functions above already exist. Replace the fake data with
-// getPopular().then(renderMovies) once FR009 is merged.
-renderMovies(fakeMovies);
+// functions above already exist.
+getPopular()
+  .then(renderMovies)
+  .catch((error) => console.error("Could not show popular movies:", error));
