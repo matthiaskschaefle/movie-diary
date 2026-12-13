@@ -62,17 +62,17 @@
         <div class="flex min-w-0 flex-1 flex-col gap-3">
           <div>
             <h2 class="text-lg font-medium leading-snug text-ink">MOVIE_TITLE</h2>
-            <p class="text-sm text-muted tabular-nums">YEAR</p>
+            <p data-year class="text-sm text-muted tabular-nums">YEAR</p>
           </div>
           <label for="note-MOVIE_ID" class="text-sm font-medium text-muted">Your note</label>
-          <textarea id="note-MOVIE_ID" rows="3" placeholder="Write a note about this movie"
+          <textarea data-note id="note-MOVIE_ID" rows="3" placeholder="Write a note about this movie"
             class="-mt-2 w-full resize-y rounded-lg border border-field bg-raised px-3 py-2 text-base leading-relaxed text-ink placeholder:text-muted focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"></textarea>
           <div class="flex items-center gap-3">
-            <button type="button" data-id="MOVIE_ID"
+            <button type="button" data-action="save-note" data-id="MOVIE_ID"
               class="rounded-lg border border-field px-3 py-2 text-sm font-medium text-ink transition-[color,border-color,scale] duration-150 ease-out hover:border-accent hover:text-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Save note</button>
-            <p id="note-status-MOVIE_ID" role="status" class="text-sm text-muted"></p>
+            <p data-status id="note-status-MOVIE_ID" role="status" class="text-sm text-muted"></p>
           </div>
-          <button type="button" data-id="MOVIE_ID"
+          <button type="button" data-action="remove" data-id="MOVIE_ID"
             class="self-start rounded-lg border border-danger/60 px-3 py-2 text-sm font-medium text-danger transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-danger hover:bg-danger/10 hover:text-danger-hover active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Remove from journal</button>
         </div>
       </article>
