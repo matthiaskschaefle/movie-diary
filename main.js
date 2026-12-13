@@ -165,7 +165,7 @@ const FALLBACK_CLASSES = "flex h-full w-full items-center justify-center bg-surf
 /**
  * I draw one card per movie inside the #movie-grid section,
  * using the markup from #movie-card-template.
- * `@param {Array<{id: number, title: string, poster_path: string|null, release_date: string}>} movies - Movies from TMDB`
+ * @param {Array<{id: number, title: string, poster_path: string|null, release_date: string}>} movies - Movies from TMDB
  */
 function renderMovies(movies) {
   const template = document.getElementById("movie-card-template");
