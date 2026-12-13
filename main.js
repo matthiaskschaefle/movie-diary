@@ -73,19 +73,19 @@ const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w342";
 const FALLBACK_CLASSES = "flex h-full w-full items-center justify-center bg-surface p-4 text-center font-display text-xl leading-tight text-muted";
 
 /**
- * Renders one card per movie into the #movie-grid section,
- * using the #movie-card-template markup.
+ * I draw one card per movie inside the #movie-grid section,
+ * using the markup from #movie-card-template.
  * @param {Array<{id: number, title: string, poster_path: string|null, release_date: string}>} movies - Movies from TMDB
  */
 function renderMovies(movies) {
   const template = document.getElementById("movie-card-template");
   const grid = document.getElementById("movie-grid");
 
-  // Clear the grid first, so cards are not added twice
+  // I clear the grid first so the cards don't show up twice.
   grid.replaceChildren();
 
   for (const movie of movies) {
-    // Copy the template so every movie gets its own card
+    // I copy the template so every movie gets its own card.
     const card = template.content.cloneNode(true);
 
     const img = card.querySelector("img");
@@ -95,10 +95,10 @@ function renderMovies(movies) {
 
     title.textContent = movie.title;
 
-    // Show only the year, or a dash when TMDB has no date
+    // I show only the year, or a dash when TMDB has no date.
     yearEl.textContent = movie.release_date ? movie.release_date.slice(0, 4) : "—";
 
-    // Use the poster when there is one, otherwise show the title in its place
+    // I use the poster when there is one, otherwise I show the title in its place.
     if (movie.poster_path) {
       img.src = IMAGE_BASE_URL + movie.poster_path;
     } else {
@@ -109,7 +109,7 @@ function renderMovies(movies) {
       img.replaceWith(fallback);
     }
 
-    // Store the movie id on the button, so FR012/FR014 can find the movie later
+    // I store the movie id on the button so FR012 and FR014 can find the movie later.
     button.dataset.id = movie.id;
     button.setAttribute("aria-label", "Save " + movie.title + " to journal");
 
