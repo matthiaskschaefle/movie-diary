@@ -7,7 +7,7 @@
 // Here I read favourites from localStorage and list them on the page.
 
 // I keep fixed values in constants so I do not repeat magic strings
-const FAVOURITES_KEY = "favourites";
+const STORAGE_KEY = "favourites";
 const POSTER_BASE = "https://image.tmdb.org/t/p/w342";
 const EMPTY_MESSAGE =
   "Your journal is empty. Save a movie from the home page to see it here.";
@@ -19,7 +19,7 @@ const journalItemTemplate = document.querySelector("#journal-item-template");
 
 // I read the saved movies. If anything is missing or broken, I return [].
 function readFavourites() {
-  const saved = localStorage.getItem(FAVOURITES_KEY);
+  const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) return [];
 
   try {
@@ -107,7 +107,7 @@ function renderJournal() {
 
 // I write the favourites array back to localStorage as JSON
 function writeFavourites(favourites) {
-  localStorage.setItem(FAVOURITES_KEY, JSON.stringify(favourites));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(favourites));
 }
 
 // I use one click listener on the whole list (event delegation)
